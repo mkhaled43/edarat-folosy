@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#047857" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="إدارة فلوسي" />
+<title>إدارة فلوسي</title>
+<style>
+:root {
+--bg: #f8fafc;
+--card: #ffffff;
+--text: #0f172a;
+--muted: #64748b;
+--border: #e2e8f0;
+--emerald: #047857;
+--emerald-soft: #ecfdf5;
+--emerald-border: #a7f3d0;
+--rose: #e11d48;
+--amber-soft: #fef3c7;
+--amber-text: #92400e;
+}
+* { box-sizing: border-box; }
+body {
+margin: 0;
+font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+background: var(--bg);
+color: var(--text);
+min-height: 100vh;
+padding-top: env(safe-area-inset-top);
+padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+.num-tabular { font-variant-numeric: tabular-nums; }
+header {
+background: var(--card);
+border-bottom: 1px solid var(--border);
+position: sticky;
+top: 0;
+z-index: 20;
+padding: 12px 16px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+.brand-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--emerald); }
+.brand-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.badge {
+font-size: 11px;
+background: var(--emerald-soft);
+color: var(--emerald);
+border: 1px solid var(--emerald-border);
+padding: 4px 10px;
+border-radius: 999px;
+font-weight: 600;
+white-space: nowrap;
+}
+main {
+max-width: 600px;
+margin: 0 auto;
+padding: 16px;
+}
+.stack {
+display: flex;
+flex-direction: column;
+gap: 14px;
+}
+.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 16px;
+padding: 16px;
+box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.muted { color: var(--muted); font-size: 12px; }
+.hero-num { font-size: 28px; font-weight: 800; color: var(--emerald); margin-top: 6px; }
+.sec-title { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+.input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+input[type="text"], textarea {
+width: 100%;
+border: 1px solid #cbd5e1;
+border-radius: 12px;
+padding: 10px 12px;
+font-size: 14px;
+font-family: inherit;
+background: #fff;
+color: var(--text);
+}
+textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+button {
+font-family: inherit;
+cursor: pointer;
+border: none;
+border-radius: 12px;
+font-weight: 600;
+}
+button:active { opacity: 0.85; }
+.btn-voice {
+padding: 10px 14px;
+background: var(--emerald-soft);
+color: var(--emerald);
+border: 1px solid var(--emerald-border);
+font-size: 13px;
+white-space: nowrap;
+}
+.btn-primary {
+width: 100%;
+padding: 11px 14px;
+background: var(--emerald);
+color: #fff;
+font-size: 14px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip {
+background: #f1f5f9;
+color: #334155;
+font-size: 12px;
+padding: 6px 10px;
+border-radius: 10px;
+font-weight: 500;
+}
+.list-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 10px 0;
+border-bottom: 1px solid #f1f5f9;
+}
+.list-item:last-child { border-bottom: none; padding-bottom: 0; }
+.tx-amount { font-weight: 700; color: var(--rose); font-size: 14px; white-space: nowrap; }
+.wallet-bal { font-weight: 700; color: var(--emerald); font-size: 15px; white-space: nowrap; }
+.pill-paid { background: #dcfce7; color: #166534; font-size: 12px; padding: 6px 10px; border-radius: 10px; }
+.pill-due { background: var(--amber-soft); color: var(--amber-text); font-size: 12px; padding: 6px 10px; border-radius: 10px; }
+.btn-dark { width: 100%; padding: 10px 12px; background: #1e293b; color: #fff; font-size: 13px; margin-top: 8px; }
+.btn-soft { padding: 10px 12px; background: #f1f5f9; color: #334155; font-size: 12px; }
+.btn-green-sm { flex: 1; padding: 10px 12px; background: var(--emerald); color: #fff; font-size: 12px; }
+nav {
+position: fixed;
+bottom: 0;
+inset-inline: 0;
+background: var(--card);
+border-top: 1px solid var(--border);
+z-index: 30;
+padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-grid {
+max-width: 600px;
+margin: 0 auto;
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+}
+.tab-btn {
+background: transparent;
+border-radius: 0;
+padding: 11px 4px;
+font-size: 12px;
+color: var(--muted);
+font-weight: 500;
+}
+.tab-btn.active {
+color: var(--emerald);
+font-weight: 700;
+background: #f0fdf4;
+}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1 class="brand-title">إدارة فلوسي</h1>
+<p class="brand-sub">إدارة المصاريف والمحافظ (ج.م)</p>
+</div>
+<span class="badge">جاهز للشاشة الرئيسية</span>
+</header>
+​<main id="app"></main>
+​<nav>
+<div class="nav-grid">
+<button type="button" data-tab="home" class="tab-btn active">الرئيسية</button>
+<button type="button" data-tab="wallets" class="tab-btn">المحافظ</button>
+<button type="button" data-tab="bills" class="tab-btn">الفواتير</button>
+<button type="button" data-tab="backup" class="tab-btn">النسخ والمشاركة</button>
+</div>
+</nav>
+​<script>
+var STORAGE_KEY = 'edarat_folosy_v3_ready';
+​function getDefaultState() {
+return {
+tab: 'home',
+monthlyBudget: 18000,
+wallets: {
+'إنستاباي': 8500,
+'فودافون كاش': 2400,
+'كاش': 1650
+},
+bills: [
+{ id: 1, title: 'كهرباء / نت منزلي', amount: 650, dueDay: 12, wallet: 'إنستاباي', paid: false },
+{ id: 2, title: 'اشتراك خدمات شهرية', amount: 300, dueDay: 18, wallet: 'فودافون كاش', paid: false }
+],
+txs: [
+{ id: 1, title: 'تفويل ستروين', amount: 250, category: 'العربية', subtag: 'وقود', wallet: 'إنستاباي', date: '2026-12-08' },
+{ id: 2, title: 'مصاريف البيت', amount: 420, category: 'البيت', subtag: 'مستلزمات', wallet: 'كاش', date: '2026-12-08' }
+]
+};
+}
+​var state = getDefaultState();
+​function loadSavedState() {
+try {
+if (!window.localStorage) return;
+var raw = window.localStorage.getItem(STORAGE_KEY);
+if (!raw) return;
+var parsed = JSON.parse(raw);
+if (!parsed || typeof parsed !== 'object') return;
+var def = getDefaultState();
+state.tab = parsed.tab || 'home';
+state.monthlyBudget = Number(parsed.monthlyBudget) || def.monthlyBudget;
+state.wallets = parsed.wallets && typeof parsed.wallets === 'object' ? parsed.wallets : def.wallets;
+state.bills = Array.isArray(parsed.bills) ? parsed.bills : def.bills;
+state.txs = Array.isArray(parsed.txs) ? parsed.txs : def.txs;
+} catch (e) {}
+}
+​function persistState() {
+try {
+if (window.localStorage) {
+window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+} catch (e) {}
+}
+​function parseEgyptianNumber(text) {
+var s = String(text || '').replace(/،/g, ' ').trim();
+var digitMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(ك|k)?/i);
+if (digitMatch) {
+var num = parseFloat(digitMatch[1].replace(',', '.'));
+if (!isNaN(num)) {
+if (digitMatch[2]) num = num * 1000;
+return Math.round(num);
+}
+}
+var wordsMap = {
+'ميتين': 200, 'مائتين': 200, 'مية': 100, 'مئة': 100,
+'تلتماية': 300, 'تلتمية': 300, 'ربعمية': 400, 'خمسمية': 500,
+'ستمية': 600, 'سبعمية': 700, 'تمنمية': 800, 'تسعمية': 900,
+'ألف': 1000, 'الف': 1000, 'ألفين': 2000, 'الفين': 2000
+};
+var total = 0;
+for (var k in wordsMap) {
+if (s.indexOf(k) !== -1) total += wordsMap[k];
+}
+if (s.indexOf('ونص') !== -1) total += (total >= 1000 ? 500 : 0.5);
+return total > 0 ? Math.round(total) : null;
+}
+​function detectCategory(text) {
+var t = String(text || '');
+if (/ستروين|سيتروين|عربية|تفويل|بنزين|صيانة|زيت|كاوتش/.test(t)) return { category: 'العربية', subtag: 'وقود' };
+if (/بيت|تموين|خضار|فاكهة|سوبر ماركت|منزل/.test(t)) return { category: 'البيت', subtag: 'مستلزمات' };
+if (/طفل|حفاضات|لبن|دكتور|مدرسة/.test(t)) return { category: 'الطفل', subtag: 'رعاية' };
+if (/خروج|قهوة|مطعم|فسحة/.test(t)) return { category: 'الخروج', subtag: 'ترفيه' };
+return { category: 'أخرى', subtag: 'عام' };
+}
+​function detectWallet(text) {
+var t = String(text || '');
+if (/انستا|إنستا|instapay/i.test(t)) return 'إنستاباي';
+if (/فودافون|كاش فودافون|vf/i.test(t)) return 'فودافون كاش';
+if (/كاش/.test(t)) return 'كاش';
+return 'كاش';
+}
+​function addQuickEntry(rawText) {
+var amount = parseEgyptianNumber(rawText);
+if (!amount) {
+alert('اكتب أو انطق مبلغ واضح، مثل: تفويل ستروين 250 جنيه');
+return;
+}
+var cat = detectCategory(rawText);
+var wallet = detectWallet(rawText);
+state.txs.unshift({
+id: new Date().getTime(),
+title: String(rawText || '').trim(),
+amount: amount,
+category: cat.category,
+subtag: cat.subtag,
+wallet: wallet,
+date: '2026-12-08'
+});
+if (typeof state.wallets[wallet] !== 'undefined') {
+state.wallets[wallet] = Math.max(0, Number(state.wallets[wallet] || 0) - amount);
+}
+persistState();
+render();
+}
+​function startVoice() {
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) {
+alert('المتصفح الحالي لا يدعم الإدخال الصوتي المباشر؛ يمكنك كتابة الجملة في خانة الإدخال السريع.');
+return;
+}
+var rec = new SR();
+rec.lang = 'ar-EG';
+rec.onresult = function(e) {
+var transcript = e.results[0][0].transcript;
+var input = document.getElementById('quick-input');
+if (input) input.value = transcript;
+addQuickEntry(transcript);
+};
+rec.start();
+}
+​function toggleBill(id) {
+for (var i = 0; i < state.bills.length; i++) {
+var b = state.bills[i];
+if (b.id === id && !b.paid) {
+b.paid = true;
+if (typeof state.wallets[b.wallet] !== 'undefined') {
+state.wallets[b.wallet] = Math.max(0, Number(state.wallets[b.wallet] || 0) - Number(b.amount || 0));
+}
+state.txs.unshift({
+id: new Date().getTime(),
+title: 'فاتورة: ' + b.title,
+amount: Number(b.amount || 0),
+category: 'البيت',
+subtag: 'فواتير',
+wallet: b.wallet,
+date: '2026-12-08'
+});
+persistState();
+render();
+break;
+}
+}
+}
+​function exportJson() {
+var box = document.getElementById('json-box');
+if (box) box.value = JSON.stringify(state, null, 2);
+}
+​function importJson() {
+var box = document.getElementById('json-box');
+if (!box || !box.value.trim()) return;
+try {
+var parsed = JSON.parse(box.value);
+var def = getDefaultState();
+state = {
+tab: parsed.tab || 'home',
+monthlyBudget: Number(parsed.monthlyBudget) || def.monthlyBudget,
+wallets: parsed.wallets && typeof parsed.wallets === 'object' ? parsed.wallets : def.wallets,
+bills: Array.isArray(parsed.bills) ? parsed.bills : def.bills,
+txs: Array.isArray(parsed.txs) ? parsed.txs : def.txs
+};
+persistState();
+render();
+alert('تم استيراد البيانات بنجاح');
+} catch (e) {
+alert('صيغة JSON غير صحيحة');
+}
+}
+​function resetDemo() {
+state = getDefaultState();
+persistState();
+render();
+}
+​function renderHome() {
+var totalSpent = 0;
+for (var i = 0; i < state.txs.length; i++) {
+totalSpent += Number(state.txs[i].amount || 0);
+}
+var remaining = Math.max(0, Number(state.monthlyBudget || 18000) - totalSpent);
+var daysLeft = 23;
+var safeDaily = Math.round(remaining / daysLeft);
+​var txHtml = '';
+for (var j = 0; j < state.txs.length; j++) {
+var t = state.txs[j];
+txHtml += '<div class="list-item">' +
+'<div>' +
+'<div style="font-weight:600;font-size:14px;">' + t.title + '</div>' +
+'<div class="muted">' + t.category + ' • ' + t.subtag + ' • ' + t.wallet + '</div>' +
+'</div>' +
+'<div class="tx-amount num-tabular">-' + Number(t.amount || 0).toLocaleString() + ' ج.م</div>' +
+'</div>';
+}
+​return '<div class="stack">' +
+'<div class="card">' +
+'<div class="row-between muted"><span>المتاح الآمن يومياً</span><span>باقي ' + daysLeft + ' يوم</span></div>' +
+'<div class="hero-num num-tabular">' + safeDaily.toLocaleString() + ' ج.م / يوم</div>' +
+'<div class="row-between muted num-tabular" style="margin-top:8px;">' +
+'<span>المصروف: ' + totalSpent.toLocaleString() + ' ج.م</span>' +
+'<span>المتبقي: ' + remaining.toLocaleString() + ' ج.م</span>' +
+'</div>' +
+'</div>' +
+'<div class="card">' +
+'<div class="sec-title">إضافة مصروف سريع (صوت أو كتابة)</div>' +
+'<div class="input-row">' +
+'<input id="quick-input" type="text" placeholder="مثال: تفويل ستروين 250 جنيه إنستاباي" />' +
+'<button type="button" class="btn-voice" onclick="startVoice()">صوت</button>' +
+'</div>' +
+'<button type="button" class="btn-primary" onclick="addQuickEntry(document.getElementById(\'quick-input\').value)">حفظ المصروف</button>' +
+'<div class="chips">' +
+'<button type="button" class="chip" onclick="addQuickEntry(\'تفويل ستروين 250 جنيه إنستاباي\')">+ تفويل ستروين 250</button>' +
+'<button type="button" class="chip" onclick="addQuickEntry(\'مصاريف البيت 300 كاش\')">+ البيت 300</button>' +
+'</div>' +
+'</div>' +
+'<div class="card">' +
+'<div class="sec-title">آخر المعاملات</div>' +
+txHtml +
+'</div>' +
+'</div>';
+}
+​function renderWallets() {
+var totalWallets = 0;
+var itemsHtml = '';
+for (var name in state.wallets) {
+var bal = Number(state.wallets[name] || 0);
+totalWallets += bal;
+itemsHtml += '<div class="list-item">' +
+'<span style="font-weight:600;font-size:14px;">' + name + '</span>' +
+'<span class="wallet-bal num-tabular">' + bal.toLocaleString() + ' ج.م</span>' +
+'</div>';
+}
+return '<div class="stack">' +
+'<div class="card">' +
+'<div class="muted">إجمالي رصيد المحافظ</div>' +
+'<div class="hero-num num-tabular" style="color:var(--text);font-size:24px;">' + totalWallets.toLocaleString() + ' ج.م</div>' +
+'</div>' +
+'<div class="card">' +
+'<div class="sec-title">المحافظ المصرية</div>' +
+itemsHtml +
+'</div>' +
+'</div>';
+}
+​function renderBills() {
+var html = '';
+for (var i = 0; i < state.bills.length; i++) {
+var b = state.bills[i];
+html += '<div class="list-item">' +
+'<div>' +
+'<div style="font-weight:600;font-size:14px;">' + b.title + '</div>' +
+'<div class="muted">يوم ' + b.dueDay + ' • ' + b.wallet + '</div>' +
+'</div>' +
+'<div style="display:flex;align-items:center;gap:8px;">' +
+'<span class="num-tabular" style="font-weight:700;font-size:14px;">' + Number(b.amount || 0).toLocaleString() + ' ج.م</span>' +
+'<button type="button" class="' + (b.paid ? 'pill-paid' : 'pill-due') + '" onclick="toggleBill(' + b.id + ')">' +
+(b.paid ? 'مدفوعة' : 'دفع') +
+'</button>' +
+'</div>' +
+'</div>';
+}
+return '<div class="stack"><div class="card"><div class="sec-title">الفواتير الشهرية</div>' + html + '</div></div>';
+}
+​function renderBackup() {
+return '<div class="stack">' +
+'<div class="card">' +
+'<div class="sec-title">إضافته للشاشة الرئيسية ومشاركة البيانات</div>' +
+'<p class="muted" style="line-height:1.6;margin:0 0 8px;">' +
+'البيانات تُحفظ محلياً على الجهاز؛ استخدم <strong>تصدير JSON</strong> لمشاركة نسخة من بياناتك واستيرادها على جهاز آخر.' +
+'</p>' +
+'<div class="input-row" style="margin-top:10px;">' +
+'<button type="button" class="btn-green-sm" onclick="exportJson()">تصدير JSON</button>' +
+'<button type="button" class="btn-soft" onclick="resetDemo()">إعادة ضبط التجربة</button>' +
+'</div>' +
+'<textarea id="json-box" rows="5" placeholder="سيظهر هنا نص النسخة الاحتياطية أو الصق نسخة لاستيرادها..."></textarea>' +
+'<button type="button" class="btn-dark" onclick="importJson()">استيراد النص أعلاه</button>' +
+'</div>' +
+'</div>';
+}
+​function render() {
+var app = document.getElementById('app');
+if (!app) return;
+​var btns = document.querySelectorAll('.tab-btn');
+for (var i = 0; i < btns.length; i++) {
+if (btns[i].getAttribute('data-tab') === state.tab) {
+btns[i].className = 'tab-btn active';
+} else {
+btns[i].className = 'tab-btn';
+}
+}
+​try {
+if (state.tab === 'wallets') {
+app.innerHTML = renderWallets();
+} else if (state.tab === 'bills') {
+app.innerHTML = renderBills();
+} else if (state.tab === 'backup') {
+app.innerHTML = renderBackup();
+} else {
+app.innerHTML = renderHome();
+}
+} catch (err) {
+app.innerHTML = renderHome();
+}
+}
+​var navButtons = document.querySelectorAll('.tab-btn');
+for (var k = 0; k < navButtons.length; k++) {
+navButtons[k].addEventListener('click', function() {
+var t = this.getAttribute('data-tab');
+if (t) {
+state.tab = t;
+persistState();
+render();
+}
+});
+}
+​loadSavedState();
+render();
+</script>
+</body>
+</html>
