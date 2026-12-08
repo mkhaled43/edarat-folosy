@@ -31,7 +31,7 @@ background: var(--bg);
 color: var(--text);
 min-height: 100vh;
 padding-top: env(safe-area-inset-top);
-padding-bottom: calc(84px + env(safe-area-inset-bottom));
+padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 .num-tabular { font-variant-numeric: tabular-nums; }
 header {
@@ -80,7 +80,7 @@ box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 .hero-num { font-size: 28px; font-weight: 800; color: var(--emerald); margin-top: 6px; }
 .sec-title { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
 .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
-input[type="text"], textarea {
+input[type="text"], input[type="number"], textarea {
 width: 100%;
 border: 1px solid #cbd5e1;
 border-radius: 12px;
@@ -114,15 +114,6 @@ background: var(--emerald);
 color: #fff;
 font-size: 14px;
 }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chip {
-background: #f1f5f9;
-color: #334155;
-font-size: 12px;
-padding: 6px 10px;
-border-radius: 10px;
-font-weight: 500;
-}
 .list-item {
 display: flex;
 align-items: center;
@@ -133,12 +124,27 @@ border-bottom: 1px solid #f1f5f9;
 }
 .list-item:last-child { border-bottom: none; padding-bottom: 0; }
 .tx-amount { font-weight: 700; color: var(--rose); font-size: 14px; white-space: nowrap; }
-.wallet-bal { font-weight: 700; color: var(--emerald); font-size: 15px; white-space: nowrap; }
+.wallet-edit-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 10px 0;
+border-bottom: 1px solid #f1f5f9;
+}
+.wallet-edit-row:last-child { border-bottom: none; padding-bottom: 0; }
+.wallet-input {
+width: 125px !important;
+padding: 8px 10px !important;
+font-size: 14px !important;
+font-weight: 700;
+color: var(--emerald);
+}
 .pill-paid { background: #dcfce7; color: #166534; font-size: 12px; padding: 6px 10px; border-radius: 10px; }
 .pill-due { background: var(--amber-soft); color: var(--amber-text); font-size: 12px; padding: 6px 10px; border-radius: 10px; }
 .btn-dark { width: 100%; padding: 10px 12px; background: #1e293b; color: #fff; font-size: 13px; margin-top: 8px; }
 .btn-soft { padding: 10px 12px; background: #f1f5f9; color: #334155; font-size: 12px; }
-.btn-green-sm { flex: 1; padding: 10px 12px; background: var(--emerald); color: #fff; font-size: 12px; }
+.btn-green-sm { padding: 10px 12px; background: var(--emerald); color: #fff; font-size: 12px; }
 nav {
 position: fixed;
 bottom: 0;
@@ -152,13 +158,13 @@ padding-bottom: env(safe-area-inset-bottom);
 max-width: 600px;
 margin: 0 auto;
 display: grid;
-grid-template-columns: repeat(4, 1fr);
+grid-template-columns: repeat(5, 1fr);
 }
 .tab-btn {
 background: transparent;
 border-radius: 0;
-padding: 11px 4px;
-font-size: 12px;
+padding: 11px 2px;
+font-size: 11px;
 color: var(--muted);
 font-weight: 500;
 }
@@ -183,28 +189,27 @@ background: #f0fdf4;
 <button type="button" data-tab="home" class="tab-btn active">الرئيسية</button>
 <button type="button" data-tab="wallets" class="tab-btn">المحافظ</button>
 <button type="button" data-tab="bills" class="tab-btn">الفواتير</button>
+<button type="button" data-tab="settings" class="tab-btn">الإعدادات</button>
 <button type="button" data-tab="backup" class="tab-btn">النسخ والمشاركة</button>
 </div>
 </nav>
 <script>
-var STORAGE_KEY = 'edarat_folosy_v3_ready';
+var STORAGE_KEY = 'edarat_folosy_v4_zero';
 function getDefaultState() {
 return {
 tab: 'home',
-monthlyBudget: 18000,
+monthlyBudget: 0,
+daysLeft: 30,
 wallets: {
-'إنستاباي': 8500,
-'فودافون كاش': 2400,
-'كاش': 1650
+'إنستاباي': 0,
+'فودافون كاش': 0,
+'كاش': 0
 },
 bills: [
-{ id: 1, title: 'كهرباء / نت منزلي', amount: 650, dueDay: 12, wallet: 'إنستاباي', paid: false },
-{ id: 2, title: 'اشتراك خدمات شهرية', amount: 300, dueDay: 18, wallet: 'فودافون كاش', paid: false }
+{ id: 1, title: 'كهرباء / نت منزلي', amount: 0, dueDay: 12, wallet: 'إنستاباي', paid: false },
+{ id: 2, title: 'اشتراك خدمات شهرية', amount: 0, dueDay: 18, wallet: 'فودافون كاش', paid: false }
 ],
-txs: [
-{ id: 1, title: 'تفويل ستروين', amount: 250, category: 'العربية', subtag: 'وقود', wallet: 'إنستاباي', date: '2026-12-08' },
-{ id: 2, title: 'مصاريف البيت', amount: 420, category: 'البيت', subtag: 'مستلزمات', wallet: 'كاش', date: '2026-12-08' }
-]
+txs: []
 };
 }
 var state = getDefaultState();
@@ -217,7 +222,8 @@ var parsed = JSON.parse(raw);
 if (!parsed || typeof parsed !== 'object') return;
 var def = getDefaultState();
 state.tab = parsed.tab || 'home';
-state.monthlyBudget = Number(parsed.monthlyBudget) || def.monthlyBudget;
+state.monthlyBudget = typeof parsed.monthlyBudget === 'number' ? parsed.monthlyBudget : (Number(parsed.monthlyBudget) || 0);
+state.daysLeft = Math.max(1, Number(parsed.daysLeft) || def.daysLeft);
 state.wallets = parsed.wallets && typeof parsed.wallets === 'object' ? parsed.wallets : def.wallets;
 state.bills = Array.isArray(parsed.bills) ? parsed.bills : def.bills;
 state.txs = Array.isArray(parsed.txs) ? parsed.txs : def.txs;
@@ -291,6 +297,33 @@ state.wallets[wallet] = Math.max(0, Number(state.wallets[wallet] || 0) - amount)
 persistState();
 render();
 }
+function updateWalletBalance(walletName, newVal) {
+var cleaned = Number(newVal);
+if (isNaN(cleaned) || cleaned < 0) return;
+state.wallets[walletName] = Math.round(cleaned);
+persistState();
+render();
+}
+function zeroAllBalances() {
+for (var name in state.wallets) {
+state.wallets[name] = 0;
+}
+state.txs = [];
+persistState();
+render();
+alert('تم تصفير أرصدة المحافظ والمعاملات');
+}
+function saveSettings(newBudget, newDays) {
+var b = Number(newBudget);
+var d = Number(newDays);
+if (isNaN(b) || b < 0) b = 0;
+if (isNaN(d) || d < 1) d = 30;
+state.monthlyBudget = Math.round(b);
+state.daysLeft = Math.round(d);
+persistState();
+render();
+alert('تم حفظ الإعدادات');
+}
 function startVoice() {
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SR) {
@@ -342,7 +375,8 @@ var parsed = JSON.parse(box.value);
 var def = getDefaultState();
 state = {
 tab: parsed.tab || 'home',
-monthlyBudget: Number(parsed.monthlyBudget) || def.monthlyBudget,
+monthlyBudget: Number(parsed.monthlyBudget) || 0,
+daysLeft: Math.max(1, Number(parsed.daysLeft) || def.daysLeft),
 wallets: parsed.wallets && typeof parsed.wallets === 'object' ? parsed.wallets : def.wallets,
 bills: Array.isArray(parsed.bills) ? parsed.bills : def.bills,
 txs: Array.isArray(parsed.txs) ? parsed.txs : def.txs
@@ -354,7 +388,7 @@ alert('تم استيراد البيانات بنجاح');
 alert('صيغة JSON غير صحيحة');
 }
 }
-function resetDemo() {
+function resetZero() {
 state = getDefaultState();
 persistState();
 render();
@@ -364,10 +398,13 @@ var totalSpent = 0;
 for (var i = 0; i < state.txs.length; i++) {
 totalSpent += Number(state.txs[i].amount || 0);
 }
-var remaining = Math.max(0, Number(state.monthlyBudget || 18000) - totalSpent);
-var daysLeft = 23;
+var remaining = Math.max(0, Number(state.monthlyBudget || 0) - totalSpent);
+var daysLeft = Math.max(1, Number(state.daysLeft || 30));
 var safeDaily = Math.round(remaining / daysLeft);
 var txHtml = '';
+if (state.txs.length === 0) {
+txHtml = '<div class="muted" style="padding:8px 0;">لا توجد معاملات مسجلة حالياً.</div>';
+} else {
 for (var j = 0; j < state.txs.length; j++) {
 var t = state.txs[j];
 txHtml += '<div class="list-item">' +
@@ -377,6 +414,7 @@ txHtml += '<div class="list-item">' +
 '</div>' +
 '<div class="tx-amount num-tabular">-' + Number(t.amount || 0).toLocaleString() + ' ج.م</div>' +
 '</div>';
+}
 }
 return '<div class="stack">' +
 '<div class="card">' +
@@ -394,10 +432,6 @@ return '<div class="stack">' +
 '<button type="button" class="btn-voice" onclick="startVoice()">صوت</button>' +
 '</div>' +
 '<button type="button" class="btn-primary" onclick="addQuickEntry(document.getElementById(\'quick-input\').value)">حفظ المصروف</button>' +
-'<div class="chips">' +
-'<button type="button" class="chip" onclick="addQuickEntry(\'تفويل ستروين 250 جنيه إنستاباي\')">+ تفويل ستروين 250</button>' +
-'<button type="button" class="chip" onclick="addQuickEntry(\'مصاريف البيت 300 كاش\')">+ البيت 300</button>' +
-'</div>' +
 '</div>' +
 '<div class="card">' +
 '<div class="sec-title">آخر المعاملات</div>' +
@@ -408,17 +442,26 @@ txHtml +
 function renderWallets() {
 var totalWallets = 0;
 var itemsHtml = '';
+var idx = 0;
 for (var name in state.wallets) {
 var bal = Number(state.wallets[name] || 0);
 totalWallets += bal;
-itemsHtml += '<div class="list-item">' +
-'<span style="font-weight:600;font-size:14px;">' + name + '</span>' +
-'<span class="wallet-bal num-tabular">' + bal.toLocaleString() + ' ج.م</span>' +
+var inputId = 'wallet-val-' + idx;
+itemsHtml += '<div class="wallet-edit-row">' +
+'<div>' +
+'<div style="font-weight:600;font-size:14px;">' + name + '</div>' +
+'<div class="muted num-tabular">الرصيد الحالي: ' + bal.toLocaleString() + ' ج.م</div>' +
+'</div>' +
+'<div style="display:flex;align-items:center;gap:6px;">' +
+'<input id="' + inputId + '" type="number" min="0" step="1" class="wallet-input num-tabular" value="' + bal + '" />' +
+'<button type="button" class="btn-soft" onclick="updateWalletBalance(\'' + name.replace(/'/g, "\\'") + '\', document.getElementById(\'' + inputId + '\').value)">حفظ</button>' +
+'</div>' +
 '</div>';
+idx++;
 }
 return '<div class="stack">' +
 '<div class="card">' +
-'<div class="muted">إجمالي رصيد المحافظ</div>' +
+'<div class="row-between"><span class="muted">إجمالي رصيد المحافظ</span><button type="button" class="btn-soft" onclick="zeroAllBalances()">تصفير الكل</button></div>' +
 '<div class="hero-num num-tabular" style="color:var(--text);font-size:24px;">' + totalWallets.toLocaleString() + ' ج.م</div>' +
 '</div>' +
 '<div class="card">' +
@@ -446,16 +489,37 @@ html += '<div class="list-item">' +
 }
 return '<div class="stack"><div class="card"><div class="sec-title">الفواتير الشهرية</div>' + html + '</div></div>';
 }
+function renderSettings() {
+return '<div class="stack">' +
+'<div class="card">' +
+'<div class="sec-title">إعدادات الميزانية والمدة</div>' +
+'<div style="margin-bottom:10px;">' +
+'<div class="muted" style="margin-bottom:4px;">الميزانية الشهرية (ج.م)</div>' +
+'<input id="set-budget" type="number" min="0" step="1" class="num-tabular" value="' + Number(state.monthlyBudget || 0) + '" />' +
+'</div>' +
+'<div style="margin-bottom:12px;">' +
+'<div class="muted" style="margin-bottom:4px;">الأيام المتبقية في الشهر</div>' +
+'<input id="set-days" type="number" min="1" max="31" step="1" class="num-tabular" value="' + Number(state.daysLeft || 30) + '" />' +
+'</div>' +
+'<button type="button" class="btn-primary" onclick="saveSettings(document.getElementById(\'set-budget\').value, document.getElementById(\'set-days\').value)">حفظ الإعدادات</button>' +
+'</div>' +
+'<div class="card">' +
+'<div class="sec-title">تصفير البيانات</div>' +
+'<p class="muted" style="line-height:1.6;margin:0 0 10px;">تصفير جميع أرصدة المحافظ والميزانية والمعاملات إلى صفر.</p>' +
+'<button type="button" class="btn-soft" style="width:100%;" onclick="resetZero()">تصفير الكل إلى 0</button>' +
+'</div>' +
+'</div>';
+}
 function renderBackup() {
 return '<div class="stack">' +
 '<div class="card">' +
-'<div class="sec-title">إضافته للشاشة الرئيسية ومشاركة البيانات</div>' +
+'<div class="sec-title">النسخ الاحتياطي ومشاركة البيانات</div>' +
 '<p class="muted" style="line-height:1.6;margin:0 0 8px;">' +
 'البيانات تُحفظ محلياً على الجهاز؛ استخدم <strong>تصدير JSON</strong> لمشاركة نسخة من بياناتك واستيرادها على جهاز آخر.' +
 '</p>' +
 '<div class="input-row" style="margin-top:10px;">' +
-'<button type="button" class="btn-green-sm" onclick="exportJson()">تصدير JSON</button>' +
-'<button type="button" class="btn-soft" onclick="resetDemo()">إعادة ضبط التجربة</button>' +
+'<button type="button" class="btn-green-sm" style="flex:1;" onclick="exportJson()">تصدير JSON</button>' +
+'<button type="button" class="btn-soft" onclick="resetZero()">تصفير الكل</button>' +
 '</div>' +
 '<textarea id="json-box" rows="5" placeholder="سيظهر هنا نص النسخة الاحتياطية أو الصق نسخة لاستيرادها..."></textarea>' +
 '<button type="button" class="btn-dark" onclick="importJson()">استيراد النص أعلاه</button>' +
@@ -478,6 +542,8 @@ if (state.tab === 'wallets') {
 app.innerHTML = renderWallets();
 } else if (state.tab === 'bills') {
 app.innerHTML = renderBills();
+} else if (state.tab === 'settings') {
+app.innerHTML = renderSettings();
 } else if (state.tab === 'backup') {
 app.innerHTML = renderBackup();
 } else {
